@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="Turbo Run: um jogo de corrida 2D infinito. Desvie dos obstáculos, faça pontos e desbloqueie skins." />
+  <title>Turbo Run — Corrida 2D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-bg"></div>
+  <main class="app">
+    <header class="top-header">
+      <a class="brand" href="#topo" aria-label="Turbo Run início">
+        <span class="brand-icon">🏎️</span>
+        <span>TURBO<span class="brand-accent">RUN</span></span>
+      </a>
+      <div class="header-wallet" aria-label="Moedas">
+        <span>🪙</span>
+        <strong id="coinCount">0</strong>
+      </div>
+    </header>
+
+    <section class="intro" id="topo">
+      <p class="eyebrow">CORRIDA INFINITA • 2D</p>
+      <h1>Até onde você consegue chegar?</h1>
+      <p class="subtitle">Desvie do trânsito, colete moedas e abra baús para liberar novas pinturas.</p>
+    </section>
+
+    <section class="game-panel" aria-label="Área do jogo">
+      <div class="hud">
+        <div class="hud-stat"><span class="hud-label">PONTUAÇÃO</span><strong id="score">000000</strong></div>
+        <div class="hud-stat best-stat"><span class="hud-label">RECORDE</span><strong id="bestScore">000000</strong></div>
+        <div class="hud-stat chest-stat"><span class="hud-label">PRÓXIMO BAÚ</span><strong id="nextChest">1.000</strong></div>
+        <button id="pauseButton" class="pause-button" type="button" aria-label="Pausar jogo" title="Pausar">Ⅱ</button>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Jogo de corrida. Use as setas esquerda e direita para trocar de faixa."></canvas>
+
+        <div class="screen-layer" id="gameOverlay">
+          <div class="overlay-card">
+            <div class="overlay-emoji" id="overlayEmoji">🏁</div>
+            <p class="eyebrow" id="overlayEyebrow">PREPARE-SE</p>
+            <h2 id="overlayTitle">Turbo Run</h2>
+            <p id="overlayText">Desvie dos carros e obstáculos. A cada 1.000 pontos, um baú de skin aparece!</p>
+            <button class="primary-button" id="mainAction" type="button">Começar a correr <span>➜</span></button>
+            <p class="keyboard-hint">Use <kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> para mudar de faixa.</p>
+          </div>
+        </div>
+
+        <div class="screen-layer chest-layer hidden" id="chestOverlay">
+          <div class="chest-card">
+            <div class="chest-glow"></div>
+            <div class="chest-emoji" id="chestEmoji">🎁</div>
+            <p class="eyebrow" id="chestEyebrow">RECOMPENSA DE 1.000 PONTOS</p>
+            <h2 id="chestTitle">Um baú apareceu!</h2>
+            <p id="chestDescription">Você chegou a mais um marco. Abra para descobrir sua recompensa.</p>
+            <div class="reward-preview hidden" id="rewardPreview">
+              <div class="reward-car" id="rewardCar">🏎️</div>
+              <div><strong id="rewardName">Skin surpresa</strong><span id="rewardRarity">RARIDADE</span></div>
+            </div>
+            <button class="primary-button chest-open-button" id="openChestButton" type="button">Abrir baú <span>✦</span></button>
+            <button class="text-button hidden" id="continueButton" type="button">Continuar corrida</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-controls" aria-label="Controles de movimento">
+        <button id="leftButton" class="control-button" type="button" aria-label="Mover para a esquerda">←</button>
+        <span>TOQUE PARA DESVIAR</span>
+        <button id="rightButton" class="control-button" type="button" aria-label="Mover para a direita">→</button>
+      </div>
+      <div class="game-footer">
+        <span><i class="dot green"></i> 3 faixas para desviar</span>
+        <span><i class="dot yellow"></i> 🪙 Pegue moedas na pista</span>
+        <span><i class="dot blue"></i> 🎁 Baú a cada 1.000 pontos</span>
+      </div>
+    </section>
+
+    <!-- [NOVO] Arthur: loja de baús. O botão "Comprar" é controlado pelo jogo.js
+         (função buyChest). O preço aparece aqui, mas quem manda é a constante
+         CHEST_PRICE no jogo.js. -->
+    <section class="shop-section" aria-label="Loja de baús">
+      <div class="shop-info">
+        <div class="shop-emoji">🎁</div>
+        <div>
+          <p class="eyebrow">LOJA</p>
+          <h2>Baú de skin</h2>
+          <p class="shop-desc">Gaste suas moedas para abrir um baú a qualquer momento (fora da corrida). Skin repetida devolve 75 moedas.</p>
+        </div>
+      </div>
+      <button class="primary-button" id="buyChestButton" type="button">
+        Comprar por <strong id="chestPrice">100</strong> 🪙
+      </button>
+    </section>
+
+    <section class="garage-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">SUA COLEÇÃO</p><h2>Garagem de skins</h2></div>
+        <span class="collection-count" id="collectionCount">1 / 12 desbloqueadas</span>
+      </div>
+      <p class="garage-description">Abra os baús durante a corrida para encontrar novas pinturas. Se vier uma skin repetida, você ganha moedas.</p>
+      <div class="skin-grid" id="skinGrid" aria-live="polite"></div>
+    </section>
+
+    <!-- [NOVO] Arthur: rodapé com os créditos de quem criou o jogo. -->
+    <footer class="footer-note">
+      <p class="credits-title">Criado por</p>
+      <p class="credits-names">
+        <span>Vitor Ribeiro Rodrigues</span>
+        <span>Arthur Carreon Correa</span>
+        <span>Matheus Queluz</span>
+      </p>
+      <p class="credits-small">Turbo Run • Feito com HTML, CSS e JavaScript • Seu progresso fica salvo neste navegador.</p>
+    </footer>
+  </main>
+
+  <!-- [AJUSTE] Arthur: aqui estava "game.js", mas o arquivo se chama "jogo.js".
+       Com o nome errado o navegador não achava o código e o jogo nunca funcionava. -->
+  <script src="jogo.js"></script>
+</body>
+</html>
